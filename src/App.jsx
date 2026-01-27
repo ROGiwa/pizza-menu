@@ -67,20 +67,27 @@ function Header() {
 }
 
 function Menu() {
-  const hour = new Date().getHours();
-  const openHours = 8;
-  const closeHours = 22;
+  const pizzas = pizzaData;
 
-  if (hour >= openHours && hour <= closeHours) alert("We are currently open");
-  else alert("We are currently closed");
+  const numPizzas = pizzas.length;
+
   return (
     <main className="menu">
       <h2>Our Menu</h2>
-      <ul className="pizzas">
-        {pizzaData.map((pizza) => (
-          <Pizza pizzaobj={pizza} key={pizza.name} />
-        ))}
-      </ul>
+
+      <p>
+        Authentic italian pizza. You can choose from 6 different varieties right
+        from our store oven.
+      </p>
+      {numPizzas > 0 ? (
+        <ul className="pizzas">
+          {pizzaData.map((pizza) => (
+            <Pizza pizzaobj={pizza} key={pizza.name} />
+          ))}
+        </ul>
+      ) : (
+        <p>We are currently sorting some things out</p>
+      )}
       {/* <Pizza
         name="Pizza Spinaci"
         ingredients="Tomato, mozarella, spinach, and ricotta cheese"
@@ -98,25 +105,50 @@ function Menu() {
   );
 }
 
-function Pizza(props) {
-  console.log(props);
+function Pizza({ pizzaobj }) {
+  // console.log(props);
   return (
-    <li className="pizza">
-      <img src={props.pizzaobj.photoName} />
+    <li className={`pizza ${pizzaobj.soldOut ? "sold-out" : ""}`}>
+      <img src={pizzaobj.photoName} />
       <div>
-        <h3>{props.pizzaobj.name}</h3>
-        <p>{props.pizzaobj.ingredients}</p>
-        <span>{props.pizzaobj.price}</span>
+        <h3>{pizzaobj.name}</h3>
+        <p>{pizzaobj.ingredients}</p>
+        <span>{pizzaobj.soldOut ? "SOLD OUT" : pizzaobj.price}</span>
       </div>
     </li>
   );
 }
 
 function Footer() {
+  const hour = new Date().getHours();
+  const openHours = 12;
+  const closeHours = 22;
+  const isOpen = hour >= openHours && hour <= closeHours;
+  // if (hour >= openHours && hour <= closeHours) alert("We are currently open");
+  // else alert("We are currently closed");
   return (
     <footer className="footer">
-      {new Date().toLocaleTimeString()}.We are currently Open!
+      {isOpen ? (
+        <Order closeHours={closeHours} openHours={openHours} />
+      ) : (
+        <p>
+          We are open to welcoming you between {openHours}:00 and {closeHours}
+          :00
+        </p>
+      )}
     </footer>
+  );
+}
+
+function Order({ closeHours, openHours }) {
+  return (
+    <div className="Order">
+      <p>
+        We are open from {openHours} until {closeHours}:00. Come visit us or
+        Order online
+      </p>
+      <button className="btn">Order now</button>
+    </div>
   );
 }
 
